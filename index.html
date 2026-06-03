@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fora do Ciclo - Sistema Operacional de Evolução Humana</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #060713;
+            --panel-bg: rgba(14, 18, 36, 0.7);
+            --border-color: rgba(0, 243, 255, 0.15);
+            --glow-cyan: #00f3ff;
+            --glow-purple: #bd00ff;
+            --glow-amber: #ffaa00;
+            --glow-green: #00ff87;
+            --text-main: #e2e8f0;
+            --text-muted: #718096;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(189, 0, 255, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(0, 243, 255, 0.05) 0%, transparent 40%);
+        }
+
+        /* Barra de Status Superior */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(6, 7, 19, 0.85);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-area h1 {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--text-main);
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+        }
+
+        .logo-area span {
+            color: var(--glow-cyan);
+        }
+
+        .system-status {
+            display: flex;
+            gap: 25px;
+            font-family: 'Fira Code', monospace;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--glow-green);
+            box-shadow: 0 0 8px var(--glow-green);
+        }
+
+        .indicator.alert {
+            background-color: var(--glow-amber);
+            box-shadow: 0 0 8px var(--glow-amber);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+
+        /* Container Principal Grid */
+        .container {
+            display: grid;
+            grid-template-columns: 280px 1fr 350px;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+            height: calc(100vh - 70px);
+        }
+
+        /* Painel Lateral Esquerdo: Módulos & Gamificação */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .panel-title {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-title span {
+            font-size: 11px;
+            font-family: 'Fira Code', monospace;
+            color: var(--glow-cyan);
+        }
+
+        /* Gamificação */
+        .gamification-widget {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid var(--glow-purple);
+            box-shadow: 0 0 10px rgba(189, 0, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .xp-bar-container {
+            flex-grow: 1;
+        }
+
+        .xp-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .xp-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .xp-progress {
+            height: 100%;
+            width: 68%;
+            background: linear-gradient(90deg, var(--glow-purple), var(--glow-cyan));
+            box-shadow: 0 0 8px rgba(0, 243, 255, 0.5);
+        }
+
+        /* Menu de Módulos */
+        .module-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .module-item {
+            padding: 10px 12px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .module-item:hover, .module-item.active {
+            background: rgba(0, 243, 255, 0.05);
+            border-color: var(--border-color);
+            color: var(--glow-cyan);
+            padding-left: 16px;
+        }
+
+        .module-badge {
+            font-size: 10px;
+            font-family: 'Fira Code', monospace;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: rgba(0, 243, 255, 0.1);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+        }
+
+        /* Painel Central: GPS e Simulador */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        /* GPS de Evolução */
+        .gps-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .gps-card {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .gps-card .metric {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--glow-cyan);
+            margin-top: 5px;
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+        }
+
+        .gps-card .label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Simulador de Futuro (Módulo 12) */
+        .simulator-modes {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .sim-btn {
+            flex: 1;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 13px;
+        }
+
+        .sim-btn.active {
+            background: rgba(189, 0, 255, 0.15);
+            border-color: var(--glow-purple);
+            box-shadow: 0 0 10px rgba(189, 0, 255, 0.2);
+        }
+
+        .projection-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 3px solid var(--glow-purple);
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            min-height: 100px;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* Módulo 5 - Sistema Anti-Ciclo Alerts */
+        .alert-box {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: rgba(255, 170, 0, 0.05);
+            border: 1px solid rgba(255, 170, 0, 0.2);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .alert-box h4 {
+            color: var(--glow-amber);
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+
+        .alert-box p {
+            font-size: 13px;
+            color: var(--text-main);
+        }
+
+        /* Painel Lateral Direito: Companheiro IA */
+        .companion-panel {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .companion-chat {
+            flex-grow: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 10px 0;
+            margin-bottom: 15px;
+            mask-image: linear-gradient(to bottom, transparent 0%, black 10%);
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .message.system {
+            background: rgba(0, 243, 255, 0.08);
+            border: 1px solid rgba(0, 243, 255, 0.15);
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+
+        .message.user {
+            background: rgba(189, 0, 255, 0.08);
+            border: 1px solid rgba(189, 0, 255, 0.15);
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+
+        /* Entrada de Chat */
+        .chat-input-area {
+            display: flex;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 6px;
+        }
+
+        .chat-input {
+            flex-grow: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-main);
+            padding: 8px;
+            font-size: 14px;
+        }
+
+        .chat-btn {
+            background: var(--glow-cyan);
+            border: none;
+            color: #000;
+            font-weight: bold;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chat-btn:hover {
+            box-shadow: 0 0 10px var(--glow-cyan);
+        }
+
+        /* Indicador de Voz Simulado */
+        .voice-visualizer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            height: 20px;
+            margin-top: 10px;
+        }
+
+        .voice-bar {
+            width: 3px;
+            height: 100%;
+            background-color: var(--glow-cyan);
+            border-radius: 2px;
+            animation: bounce 1.2s ease-in-out infinite alternate;
+        }
+
+        .voice-bar:nth-child(2) { animation-delay: 0.2s; }
+        .voice-bar:nth-child(3) { animation-delay: 0.4s; }
+        .voice-bar:nth-child(4) { animation-delay: 0.1s; }
+        .voice-bar:nth-child(5) { animation-delay: 0.3s; }
+
+        @keyframes bounce {
+            0% { height: 4px; }
+            100% { height: 20px; }
+        }
+
+        /* Scrollbar Personalizado */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--glow-cyan);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Cabeçalho / Painel Geral de Status -->
+    <header>
+        <div class="logo-area">
+            <h1>FORA DO <span>CICLO</span></h1>
+        </div>
+        <div class="system-status">
+            <div class="status-item">
+                <span class="indicator"></span>
+                <span>CONECTADO AO COGNITIVO</span>
+            </div>
+            <div class="status-item">
+                <span class="indicator alert"></span>
+                <span>ANTI-CICLO ATIVO</span>
+            </div>
+            <div class="status-item">
+                <span>NÍVEL DE SINCRONIA: 89%</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Grid do Dashboard -->
+    <div class="container">
+        
+        <!-- Coluna Esquerda: Módulos e Progresso -->
+        <div class="sidebar">
+            <!-- Gamificação -->
+            <div class="panel">
+                <div class="panel-title">Evolução Geral <span>MÓDULO 11</span></div>
+                <div class="gamification-widget">
+                    <div class="avatar-circle">07</div>
+                    <div class="xp-bar-container">
+                        <div class="xp-details">
+                            <span>Nível 07</span>
+                            <span>3.420 / 5.000 XP</span>
+                        </div>
+                        <div class="xp-bar">
+                            <div class="xp-progress"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Menu de Módulos -->
+            <div class="panel" style="flex-grow: 1;">
+                <div class="panel-title">Módulos do Sistema <span>Menu</span></div>
+                <ul class="module-list">
+                    <li class="module-item active" onclick="activateModule(this)">
+                        <span>Companheiro IA</span>
+                        <span class="module-badge">M1</span>
+                    </li>
+                    <li class="module-item" onclick="activateModule(this)">
+                        <span>Mentor de Evolução</span>
+                        <span class="module-badge">M2</span>
+                    </li>
+                    <li class="module-item" onclick="activateModule(this)">
+                        <span>Planejador de Vida</span>
+                        <span class="module-badge">M3</span>
+                    </li>
+                    <li class="module-item" onclick="activateModule(this)">
+                        <span>GPS de Evolução</span>
+                        <span class="module-badge">M4</span>
+                    </li>
+                    <li class="module-item" onclick="activateModule(this)">
+                        <span>Sistema Anti-Ciclo</span>
+                        <span class="module-badge">M5</span>
+                    </li>
+                    <li class="module-item" onclick="activateModule(this)">
+                        <span>Crescimento Profissional</span>
+                        <span class="module-badge">M6</span>
+                    </li>
+                    <li class="module-item" onclick="activateModule(this)">
+                        <span>Crescimento Pessoal</span>
+                        <span class="module-badge">M7</span>
+                    </li>
+                    <li class="module-item" onclick="activateModule(this)">
+                        <span>Diário Inteligente</span>
+                        <span class="module-badge">M8</span>
+                    </li>
+                    <li class="module-item" onclick="activateModule(this)">
+                        <span>Relatórios Autômicos</span>
+                        <span class="module-badge">M9</span>
+                    </li>
+                    <li class="module-item" onclick="activateModule(this)">
+                        <span>Simulador de Futuro</span>
+                        <span class="module-badge">M12</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Coluna Central: GPS e Indicadores Estáticos -->
+        <div class="main-content">
+            
+            <!-- GPS de Evolução -->
+            <div class="panel">
+                <div class="panel-title">GPS de Evolução <span>MÓDULO 4</span></div>
+                <p style="font-size: 14px; color: var(--text-muted);">Acompanhamento em tempo real das metas e ações imediatas recomendadas.</p>
+                <div class="gps-grid">
+                    <div class="gps-card">
+                        <span class="label">Status Atual</span>
+                        <div class="metric">Foco Alto</div>
+                    </div>
+                    <div class="gps-card">
+                        <span class="label">Distância do Objetivo</span>
+                        <div class="metric">14 Dias</div>
+                    </div>
+                </div>
+                <div style="margin-top: 15px; padding: 12px; background: rgba(0, 243, 255, 0.05); border-left: 3px solid var(--glow-cyan); border-radius: 0 6px 6px 0;">
+                    <strong style="font-size: 12px; color: var(--glow-cyan); text-transform: uppercase;">Próxima Ação Recomendada:</strong>
+                    <p style="font-size: 14px; margin-top: 4px;">Atualizar a planilha financeira e estruturar o plano estratégico de carreira (Prazo: 2h).</p>
+                </div>
+            </div>
+
+            <!-- Simulador de Futuro -->
+            <div class="panel" style="flex-grow: 1;">
+                <div class="panel-title">Simulador de Futuro <span>MÓDULO 12</span></div>
+                <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 15px;">Simule caminhos com base no seu nível atual de foco e execução.</p>
+                
+                <div class="simulator-modes">
+                    <button class="sim-btn active" onclick="simulate('default', this)">Manter Atual</button>
+                    <button class="sim-btn" onclick="simulate('execute', this)">Melhorar Execução</button>
+                    <button class="sim-btn" onclick="simulate('habits', this)">Mudar Hábitos</button>
+                </div>
+
+                <div class="projection-box" id="projectionBox">
+                    [INICIALIZANDO SIMULADOR]<br>
+                    Se você mantiver a constância atual (89% de foco), o cenário projetado indica a consolidação do primeiro objetivo de carreira em 14 dias úteis. Tendência favorável para produtividade matinal.
+                </div>
+            </div>
+
+            <!-- Sistema Anti-Ciclo -->
+            <div class="panel">
+                <div class="panel-title">Módulo de Autoproteção <span>MÓDULO 5</span></div>
+                <div class="alert-box">
+                    <div style="font-size: 20px; line-height: 1;">⚠️</div>
+                    <div>
+                        <h4>Detecção de Padrão Sabotador</h4>
+                        <p>Identificamos um atraso incomum na execução das rotinas matinais nas últimas 48h. Cuidado com a tendência de troca constante de estratégias.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Coluna Direita: Companheiro IA -->
+        <div class="panel companion-panel">
+            <div class="panel-title">
+                Companheiro IA 24/7
+                <span>MÓDULO 1</span>
+            </div>
+            
+            <div class="voice-visualizer">
+                <div class="voice-bar"></div>
+                <div class="voice-bar"></div>
+                <div class="voice-bar"></div>
+                <div class="voice-bar"></div>
+                <div class="voice-bar"></div>
+            </div>
+            <p style="text-align: center; font-size: 11px; color: var(--text-muted); margin-bottom: 15px; text-transform: uppercase;">Monitoramento de Voz Ativo</p>
+
+            <div class="companion-chat" id="chatContainer">
+                <div class="message system">
+                    Olá. Eu sou o seu Sistema Operacional de Evolução. Analisei os seus padrões de ontem e percebi que o cansaço foi um fator decisivo. Como está o seu foco agora?
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" id="chatInput" placeholder="Fale com a inteligência..." onkeydown="if(event.key === 'Enter') sendMessage()">
+                <button class="chat-btn" onclick="sendMessage()">Enviar</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Função para simular o comportamento de alternância de abas de módulos
+        function activateModule(element) {
+            document.querySelectorAll('.module-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            element.classList.add('active');
+        }
+
+        // Simulação do Módulo 12 (Futuro)
+        const simulations = {
+            default: "Se você mantiver a constância atual (89% de foco), o cenário projetado indica a consolidação do primeiro objetivo de carreira em 14 dias úteis. Tendência favorável para produtividade matinal.",
+            execute: "Se você aumentar a consistência em 15%: Seu objetivo principal de carreira será antecipado para 9 dias. O nível de cansaço mental pode aumentar levemente se não houver pausas programadas de 5 minutos.",
+            habits: "Se você cortar os gatilhos identificados às 21h (como uso de celular na cama): A energia matinal aumentará em 22% logo nos primeiros 3 dias. A produtividade do Módulo de Foco subirá de nível."
+        };
+
+        function simulate(mode, element) {
+            document.querySelectorAll('.sim-btn').forEach(btn => btn.classList.remove('active'));
+            element.classList.add('active');
+            
+            const box = document.getElementById('projectionBox');
+            box.innerHTML = "[PROCESSANDO PROJEÇÕES...]<br>" + simulations[mode];
+        }
+
+        // Interação de Chat do Companheiro IA (Módulo 1)
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const chatContainer = document.getElementById('chatContainer');
+            const userText = input.value.trim();
+
+            if (!userText) return;
+
+            // Insere mensagem do usuário
+            const userMsg = document.createElement('div');
+            userMsg.className = 'message user';
+            userMsg.textContent = userText;
+            chatContainer.appendChild(userMsg);
+            
+            input.value = '';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            // Simula uma resposta do sistema após 1 segundo
+            setTimeout(() => {
+                const systemMsg = document.createElement('div');
+                systemMsg.className = 'message system';
+                systemMsg.textContent = getAIResponse(userText);
+                chatContainer.appendChild(systemMsg);
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }, 1000);
+        }
+
+        function getAIResponse(text) {
+            const lower = text.toLowerCase();
+            if (lower.includes('cansado') || lower.includes('sono') || lower.includes('desanimado')) {
+                return "[SISTEMA ANTI-CICLO ACIONADO]: Identifiquei queda de energia relatada. Sugiro pausar por 10 minutos agora para um reset cognitivo. Não inicie tarefas longas neste estado.";
+            }
+            if (lower.includes('meta') || lower.includes('foco') || lower.includes('produzir')) {
+                return "GPS de Evolução calibrado. Com base no seu planejamento, as próximas 2 horas são cruciais. Vamos bloquear notificações externas?";
+            }
+            return "Entendido. Registrei essa entrada no seu Diário Inteligente (Módulo 8) e calibrei as recomendações de evolução diária.";
+        }
+    </script>
+</body>
+</html>
